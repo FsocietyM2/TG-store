@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Store UZ</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #ffffff;
+            height: 100vh;
+            background: #07090e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 840px;
+            background: linear-gradient(180deg, #101726 0%, #07090e 100%);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (min-width: 440px) {
+            .app-container {
+                border-radius: 30px;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+                height: 90vh;
+            }
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #64b5f6, #3f51b5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .username {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Виджет баланса */
+        .balance-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-text .label {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .balance-text .amount {
+            font-size: 34px;
+            font-weight: 800;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-text .amount i {
+            color: #ffb300;
+            font-size: 26px;
+        }
+
+        /* Табы */
+        .tabs-wrapper {
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .tabs-container {
+            background: transparent;
+            display: flex;
+            position: relative;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab.active {
+            color: #64b5f6;
+        }
+
+        .tab-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2.5px;
+            width: 33.333%;
+            background: #64b5f6;
+            border-radius: 3px 3px 0 0;
+            box-shadow: 0 -2px 10px rgba(100, 181, 246, 0.4);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Слайдер */
+        .view-slider {
+            display: flex;
+            width: 300%;
+            height: 100%;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 1;
+        }
+
+        .tab-content {
+            width: 33.333%;
+            height: 100%;
+            box-sizing: border-box;
+            overflow-y: auto;
+            padding-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+        }
+
+        /* Сетка для Звезд */
+        .stars-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .star-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .star-item:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .badge {
+            position: absolute;
+            top: -8px;
+            right: 12px;
+            background: linear-gradient(135deg, #ff5252, #c62828);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            animation: pulseBadge 2s infinite ease-in-out;
+        }
+
+        .star-item i {
+            font-size: 32px;
+            color: #ffca28;
+            margin-bottom: 12px;
+            display: block;
+            text-shadow: 0 0 12px rgba(255, 202, 40, 0.2);
+        }
+
+        .star-count {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .star-price {
+            font-size: 13px;
+            color: #64b5f6;
+            font-weight: 500;
+        }
+
+        /* Премиум */
+        .premium-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .premium-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-item:active {
+            transform: scale(0.97);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .premium-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .premium-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #b06ab3, #4568dc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        .premium-text .duration {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .premium-text .desc {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 2px;
+        }
+
+        .premium-right {
+            text-align: right;
+        }
+
+        .premium-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: #b06ab3;
+        }
+
+        .premium-discount {
+            font-size: 11px;
+            color: #ff5252;
+            font-weight: 600;
+        }
+
+        /* Карточка Владельца */
+        .owner-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .owner-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            margin: 0 auto 18px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            box-shadow: 0 8px 25px rgba(142, 45, 226, 0.3);
+        }
+
+        .owner-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .owner-tag {
+            font-size: 15px;
+            color: #64b5f6;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .owner-bio {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .contact-btn {
+            background: #ffffff;
+            color: #07090e;
+            border: none;
+            padding: 15px 32px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(255,255,255,0.15);
+            transition: all 0.25s ease;
+        }
+
+        .contact-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Кнопка поддержки */
+        .footer-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.5);
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-sizing: border-box;
+        }
+
+        @keyframes pulseBadge {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.5); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(255, 82, 82, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 82, 82, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar-placeholder" id="userAvatar">U</div>
+                <div class="username" id="usernameText">Telegram User</div>
+            </div>
+            <i class="fa-solid fa-gear" style="color: rgba(255,255,255,0.4); cursor: pointer;"></i>
+        </div>
+
+        <div class="balance-card">
+            <div class="balance-text">
+                <div class="label">Ваш баланс</div>
+                <div class="amount" id="userBalance">0 <i class="fa-solid fa-star"></i></div>
+            </div>
+            <i class="fa-solid fa-wallet" style="font-size: 24px; color: rgba(255,255,255,0.2);"></i>
+        </div>
+
+        <div class="tabs-wrapper">
+            <div class="tabs-container">
+                <div class="tab active" onclick="switchTab(0)">
+                    <i class="fa-solid fa-star"></i> Звёзды
+                </div>
+                <div class="tab" onclick="switchTab(1)">
+                    <i class="fa-solid fa-star" style="color: #b06ab3;"></i> Премиум
+                </div>
+                <div class="tab" onclick="switchTab(2)">
+                    <i class="fa-solid fa-user-shield"></i> Владелец
+                </div>
+            </div>
+            <div class="tab-indicator" id="indicator"></div>
+        </div>
+
+        <div class="view-slider" id="viewSlider">
+            
+            <div class="tab-content">
+                <div class="section-title">Выберите пакет звезд</div>
+                <div class="stars-grid">
+                    <div class="star-item" onclick="processOrder('stars', 'stars_50', 50, 15000)">
+                        <i class="fa-solid fa-star"></i>
+                        <div class="star-count">50</div>
+                        <div class="star-price">15 000 сум</div>
+                    </div>
+                    <div class="star-item" onclick="processOrder('stars', 'stars_100', 100, 29000)">
+                        <div class="badge">Хит</div>
+                        <i class="fa-solid fa-star"></i>
+                        <div class="star-count">100</div>
+                        <div class="star-price">29 000 сум</div>
+                    </div>
+                    <div class="star-item" onclick="processOrder('stars', 'stars_500', 500, 145000)">
+                        <div class="badge">-10%</div>
+                        <i class="fa-solid fa-star"></i>
+                        <div class="star-count">500</div>
+                        <div class="star-price">145 000 сум</div>
+                    </div>
+                    <div class="star-item" onclick="processOrder('stars', 'stars_1000', 1000, 275000)">
+                        <div class="badge" style="background: linear-gradient(135deg, #a1c4fd, #c2e9fb); color: #000;">Выгода</div>
+                        <i class="fa-solid fa-star"></i>
+                        <div class="star-count">1000</div>
+                        <div class="star-price">275 000 сум</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content">
+                <div class="section-title">Подписка Telegram Premium</div>
+                <div class="premium-list">
+                    <div class="premium-item" onclick="processOrder('premium', 'prem_3m', '3 месяца', 85000)">
+                        <div class="premium-info">
+                            <div class="premium-icon"><i class="fa-solid fa-star"></i></div>
+                            <div class="premium-text">
+                                <div class="duration">3 Месяца</div>
+                                <div class="desc">Все функции премиума</div>
+                            </div>
+                        </div>
+                        <div class="premium-right"><div class="premium-price">85 000 сум</div></div>
+                    </div>
+                    <div class="premium-item" onclick="processOrder('premium', 'prem_6m', '6 месяцев', 159000)">
+                        <div class="premium-info">
+                            <div class="premium-icon"><i class="fa-solid fa-star"></i></div>
+                            <div class="premium-text">
+                                <div class="duration">6 Месяцев</div>
+                                <div class="desc">Экономия при оплате за полгода</div>
+                            </div>
+                        </div>
+                        <div class="premium-right">
+                            <div class="premium-price">159 000 сум</div>
+                            <div class="premium-discount">-15%</div>
+                        </div>
+                    </div>
+                    <div class="premium-item" onclick="processOrder('premium', 'prem_1y', '1 год', 279000)">
+                        <div class="premium-info">
+                            <div class="premium-icon"><i class="fa-solid fa-star"></i></div>
+                            <div class="premium-text">
+                                <div class="duration">1 Год</div>
+                                <div class="desc">Максимальная выгода на 12 месяцев</div>
+                            </div>
+                        </div>
+                        <div class="premium-right">
+                            <div class="premium-price">279 000 сум</div>
+                            <div class="premium-discount">-30%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content">
+                <div class="section-title">О разработчике</div>
+                <div class="owner-card">
+                    <div class="owner-avatar"><i class="
